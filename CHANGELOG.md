@@ -21,6 +21,68 @@ missing version, because nothing else can tell the two apart.
 Releases before 0.8.0 are not backfilled; their notes are whatever GitHub
 generated at the time.
 
+## 0.12.0 — 2026-12-21
+
+**Two more security fixes, found while reviewing 0.11.1. Update if you use
+`gdrive` on Windows, or in folders whose contents came from somebody else.** One
+of them moves where `gdrive` keeps its files on Windows, so read the first
+breaking change before you update there.
+
+### What was wrong
+
+- **On Windows, `gdrive` could use somebody else's login.** Windows does not
+  normally set `HOME`, and without it `gdrive` looked for its files at the root of
+  the current drive. Run on a USB stick or a shared drive that somebody had
+  prepared, it used the account they had put there, so an upload would have gone
+  to their Google Drive. The npm package was affected too.
+- **On every system, `gdrive account remove` could delete the wrong login.** A
+  `gdrive-cli.toml` in the current folder could make it delete a login file you
+  did not name, even one outside `gdrive`'s own folder, and keep the one you did.
+  Only files in the format `gdrive` uses for its logins could be deleted.
+
+We know of no case where either happened. 0.11.1 and earlier are affected.
+
+### Breaking changes
+
+1. **Without `HOME`, `gdrive` keeps its files in your user folder.** On Windows
+   that is `C:\Users\you\.config\gdrive-cli`; it was `\.config\gdrive-cli` on the
+   current drive, usually `C:\.config\gdrive-cli`. If `HOME` is set to a full path,
+   nothing moves.
+
+   What to do: run any command. If your files are in the old place, `gdrive` stops
+   and names both folders. Move what is in the old one into the new one. If
+   somebody else prepared the drive, leave the files there.
+
+   If you have logins in **both** places, the ones in your user folder are now
+   used, and `gdrive` does not say so. `gdrive account list` shows which they are.
+
+2. **`HOME` has to be a full path.** A relative one is a `CONFIG_ERROR`. So is one
+   with no drive or network share on Windows, such as `\Users\you`, because it
+   means a different place on each drive.
+
+   What to do: set it to a full path, or on Windows leave it unset.
+
+3. **The address of an account you are logged in to always means that account**, in
+   any letter case. An alias spelled like it used to win. `gdrive account alias` no
+   longer accepts such an alias.
+
+   What to do: nothing, unless you had one. Give it another name.
+
+4. **An `email` in the config with a `/` or `\` in it is a `CONFIG_ERROR`** once a
+   command would use it to find a login.
+
+   What to do: nothing. It was never an address `gdrive` could log in to.
+
+### Also
+
+- On Linux and macOS, a scheduled job that runs without `HOME` now finds your
+  logins.
+- The Windows binary of 0.11.1, which its notes said had not been run, has been
+  run since. It ignores `bunfig.toml` and `.env`, as the Linux one does.
+
+Why it is done this way: [decision
+0067](https://github.com/ncukondo/gdrive-cli/blob/main/decisions/0067-credentials-are-found-by-the-user-not-the-folder.md).
+
 ## 0.11.1 — 2026-12-21
 
 **A security fix. If you installed the single-file binary, update now.** In
