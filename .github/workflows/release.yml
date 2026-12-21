@@ -61,6 +61,8 @@ jobs:
           npm install /tmp/ncukondo-gdrive-cli-*.tgz
           ./node_modules/.bin/gdrive --version
           ./node_modules/.bin/gdrive --help | grep -q "Google Drive"
+          cd "$GITHUB_WORKSPACE"
+          bun scripts/check-folder.ts /tmp/installcheck/node_modules/.bin/gdrive
 
       - name: Compile release binaries
         run: bun run build:release
@@ -68,6 +70,7 @@ jobs:
       - name: Smoke-test the native binary
         run: |
           out/gdrive-linux-x64 --version
+          bun scripts/check-folder.ts out/gdrive-linux-x64
           # The tag being released is not published yet, so upgrade can only be
           # smoke-tested for "it runs", not for its exit status.
           out/gdrive-linux-x64 upgrade --dry-run || true

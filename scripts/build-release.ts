@@ -4,13 +4,12 @@
  * binary per supported platform plus a SHA256SUMS file, all under `out/`.
  * The release workflow uploads whatever this script produces.
  */
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { compile } from "./compile.ts";
 
 const OUT_DIR = "out";
-const ENTRY = "src/index.ts";
 const CHECKSUM_FILE = "SHA256SUMS";
 
 /** Keep in sync with `assetNameFor` in `src/upgrade.ts` and the installers. */
@@ -27,11 +26,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 for (const { bunTarget, asset } of TARGETS) {
   process.stdout.write(`Compiling ${asset} (${bunTarget})...\n`);
-  execFileSync(
-    "bun",
-    ["build", ENTRY, "--compile", `--target=${bunTarget}`, "--outfile", join(OUT_DIR, asset)],
-    { stdio: "inherit" },
-  );
+  compile(join(OUT_DIR, asset), bunTarget);
 }
 
 const sums = TARGETS.map(({ asset }) => {

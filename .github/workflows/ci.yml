@@ -35,3 +35,5 @@ jobs:
           npm install /tmp/ncukondo-gdrive-cli-*.tgz
           ./node_modules/.bin/gdrive --version
           ./node_modules/.bin/gdrive --help | grep -q "Google Drive"
+          cd "$GITHUB_WORKSPACE"
+          bun scripts/check-folder.ts /tmp/installcheck/node_modules/.bin/gdrive
