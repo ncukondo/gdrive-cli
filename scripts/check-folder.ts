@@ -16,13 +16,16 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-/** Every name Bun looks for, and the `NODE_ENV` under which it does. */
+/** The names Bun looks for, each with a `NODE_ENV` under which it does. */
 const DOTENV_FILES = [
   { name: ".env", nodeEnv: undefined },
   { name: ".env.local", nodeEnv: undefined },
   { name: ".env.development", nodeEnv: "development" },
+  { name: ".env.development.local", nodeEnv: "development" },
   { name: ".env.production", nodeEnv: "production" },
+  { name: ".env.production.local", nodeEnv: "production" },
   { name: ".env.test", nodeEnv: "test" },
+  { name: ".env.test.local", nodeEnv: "test" },
 ];
 
 /** Reads its configuration and prints it, without an account or a request. */

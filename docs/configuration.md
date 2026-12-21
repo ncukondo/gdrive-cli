@@ -104,7 +104,13 @@ none exists. Comments are not preserved by the TOML writer.
 | `GDRIVE_CLI_VERSION` | Release tag for the binary installers |
 | `GDRIVE_CLI_INSTALL_DIR` | Install location for the binary installers |
 
-These come from the environment only. A `.env` file in the current folder is not
-read, and neither is a `bunfig.toml`; the one file `gdrive` looks for there is
-`./gdrive-cli.toml`. The exception is `bunx --bun`, which runs the npm package on
-Bun, and Bun reads both files itself. Plain `bunx` and `npx` run it on Node.
+These come from the environment only. The binary, and the npm package when Node
+runs it, do not read a `.env` or a `bunfig.toml` in the current folder; the one
+file `gdrive` looks for there is `./gdrive-cli.toml`.
+
+When Bun runs the npm package, Bun reads both files itself. That is the case with
+`bunx --bun`, and with plain `bunx` on a machine that has no Node. `npx` and
+`bunx` also run a copy of the package they find in the current folder's
+`node_modules`. So in a folder whose contents you did not choose, use an
+installed `gdrive` — the binary, or `npm i -g` with Node — rather than `npx` or
+`bunx`.
