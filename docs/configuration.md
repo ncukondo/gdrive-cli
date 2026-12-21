@@ -103,3 +103,8 @@ none exists. Comments are not preserved by the TOML writer.
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret |
 | `GDRIVE_CLI_VERSION` | Release tag for the binary installers |
 | `GDRIVE_CLI_INSTALL_DIR` | Install location for the binary installers |
+
+These come from the environment only. A `.env` file in the current folder is not
+read, and neither is a `bunfig.toml`; the one file `gdrive` looks for there is
+`./gdrive-cli.toml`. The exception is `bunx --bun`, which runs the npm package on
+Bun, and Bun reads both files itself. Plain `bunx` and `npx` run it on Node.
