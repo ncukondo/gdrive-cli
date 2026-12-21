@@ -43,10 +43,12 @@ read, written or deleted.
 2. **Red** — a relative `HOME` is a `CONFIG_ERROR`. On Windows so is one with no
    drive or share, such as `\Users\me`: it is on whichever drive is current. So is
    having no home at all.
-3. **Red** — with old credentials on the drive and none in the new place, loading
-   the config fails and names both; with either condition gone, it does not.
-   `gdrive init` fails the same way. A home of `/`, where the two places are one,
-   does not.
+3. **Red** — with files of ours in the old place on the drive and no `accounts`
+   folder in the new one, loading the config fails and names both; with either
+   condition gone, it does not. An `accounts` folder that is empty counts, because
+   that is what logging out leaves. An old folder that is empty does not, because
+   that is what following the message leaves. `gdrive init` fails the same way. A
+   home of `/`, where the two places are one, does not.
 4. **Red** — `account remove` through an entry whose email has a path separator
    deletes nothing and fails.
 5. **Red** — `account remove`, `-a` and `account use`, given a logged-in
