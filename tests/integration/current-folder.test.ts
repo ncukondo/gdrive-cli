@@ -53,8 +53,11 @@ describe("the binary and the folder it is run in", () => {
       ".env is read",
       ".env.local is read",
       ".env.development is read",
+      ".env.development.local is read",
       ".env.production is read",
+      ".env.production.local is read",
       ".env.test is read",
+      ".env.test.local is read",
     ]);
   });
 
