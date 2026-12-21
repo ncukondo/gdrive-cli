@@ -23,30 +23,41 @@ read, written or deleted.
 
 - `src/lib/home.ts` (new) — the home folder, and the check for old credentials
 - `src/lib/config.ts`, `src/lib/auth.ts`, `src/lib/account.ts`
-- `src/commands/account.ts`, `src/commands/auth.ts`
+- `src/commands/account.ts`, `src/commands/auth.ts`, and `src/commands/init.ts`,
+  the one command that reads the accounts without loading the config
 - their tests, and the three docs above
 
 ## Out of scope
 
 - An ordinary alias defined in `./gdrive-cli.toml`: stays (0067 §4).
 - Moving old credentials automatically: will not be done (0067 §2).
+- A message where both places hold accounts: will not be done. It could never be
+  cleared on a drive that is somebody else's. The docs and the release notes say
+  that the home folder is used.
+- An address that is no longer logged in, spelled by an alias: 0067 §4 is about
+  logged-in accounts. Will not be done.
 
 ## TDD plan
 
 1. **Red** — with `HOME` unset, the config folder is under the system's home.
-2. **Red** — a relative `HOME` is a `CONFIG_ERROR`.
+2. **Red** — a relative `HOME` is a `CONFIG_ERROR`. On Windows so is one with no
+   drive or share, such as `\Users\me`: it is on whichever drive is current. So is
+   having no home at all.
 3. **Red** — with old credentials on the drive and none in the new place, loading
    the config fails and names both; with either condition gone, it does not.
+   `gdrive init` fails the same way. A home of `/`, where the two places are one,
+   does not.
 4. **Red** — `account remove` through an entry whose email has a path separator
    deletes nothing and fails.
 5. **Red** — `account remove`, `-a` and `account use`, given a logged-in
-   account's address that an alias also spells, act on that account.
+   account's address that an alias also spells, act on that account, in any letter
+   case. `account alias` refuses to make such an alias.
 6. **Green**, then docs.
 
 ## Acceptance criteria
 
 - [ ] The five cases above
-- [ ] `HOME` set: every path is what it was
+- [ ] `HOME` set to a full path: every path is what it was
 - [ ] On Windows without `HOME`: an account planted on the current drive is not
       listed, and old credentials there produce the message
 - [ ] `bun run test` and `bun run typecheck` pass
