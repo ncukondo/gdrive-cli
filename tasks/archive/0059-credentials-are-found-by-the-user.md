@@ -1,6 +1,6 @@
 # Task 0059: Credentials are found by the user, not by the folder
 
-Status: in-progress
+Status: done
 Depends on: 0058
 Parallel: no — touches `lib/config.ts`, `lib/auth.ts` and both account commands.
 
@@ -58,12 +58,12 @@ read, written or deleted.
 
 ## Acceptance criteria
 
-- [ ] The five cases above
-- [ ] `HOME` set to a full path: every path is what it was
-- [ ] On Windows without `HOME`: an account planted on the current drive is not
+- [x] The five cases above
+- [x] `HOME` set to a full path: every path is what it was
+- [x] On Windows without `HOME`: an account planted on the current drive is not
       listed, and old credentials there produce the message
-- [ ] `bun run test` and `bun run typecheck` pass
-- [ ] Affected docs updated
+- [x] `bun run test` and `bun run typecheck` pass
+- [x] Affected docs updated
 
 ## Verification
 

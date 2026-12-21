@@ -109,7 +109,7 @@ command-registration contract) and `decisions/0012-testing-strategy.md`
 | [0056 An `elements` entry's text is writable](archive/0056-an-element-is-writable-by-id.md) | — | L | done |
 | [0057 A marker is addressable in a header, footer or footnote](archive/0057-a-marker-is-addressable-anywhere.md) | 0055 | L | done |
 | [0058 The binary stops reading the runtime's files from the current folder](archive/0058-the-folder-is-not-configuration.md) | — | — | done |
-| [0059 Credentials are found by the user, not by the folder](0059-credentials-are-found-by-the-user.md) | 0058 | — | in-progress |
+| [0059 Credentials are found by the user, not by the folder](archive/0059-credentials-are-found-by-the-user.md) | 0058 | — | done |
 
 ## Parallelism notes
 
