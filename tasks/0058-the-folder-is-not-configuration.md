@@ -7,7 +7,7 @@ Parallel: yes (worktree-safe) — touches no file 0047 or 0048 owns.
 ## Goal
 
 A `bunfig.toml` or `.env` in the folder where `gdrive` is run has no effect, for
-the binaries and for the npm package.
+the binaries and for the npm package when Node runs it.
 
 ## Context
 
@@ -15,6 +15,8 @@ the binaries and for the npm package.
   (the position, and what was measured), [`0003`](../decisions/0003-distribution.md)
   (what is shipped), [`0037`](../decisions/0037-tests-assert-behaviour.md) (the
   test runs the binary; it does not look for a flag).
+- [`0066`](../decisions/0066-who-runs-the-npm-package.md) corrects 0065 on who runs
+  the npm package. It came out of the first review.
 - Relevant docs: `docs/configuration.md`, "Environment variables".
 - **The repository is public and the fix is unreleased.** The pull request, its
   commits and its review say what changes and no more. The impact is described
@@ -33,7 +35,9 @@ the binaries and for the npm package.
 
 ## Out of scope
 
-- `bunx --bun`: will not be done (0065).
+- The npm package on Bun (`bunx --bun`, or `bunx` without Node), and the copy of
+  the package `npx` and `bunx` take from the current folder: will not be done
+  ([`0066`](../decisions/0066-who-runs-the-npm-package.md)). The docs say so.
 - `./gdrive-cli.toml`: stays (0065 §3).
 - The version bump, the `CHANGELOG.md` entry and the tag: outside the pull
   request, as for every release.
