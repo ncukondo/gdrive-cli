@@ -108,6 +108,7 @@ command-registration contract) and `decisions/0012-testing-strategy.md`
 | [0055 `gdrive docs delete` removes a range](archive/0055-docs-delete.md) | — | L | done |
 | [0056 An `elements` entry's text is writable](archive/0056-an-element-is-writable-by-id.md) | — | L | done |
 | [0057 A marker is addressable in a header, footer or footnote](archive/0057-a-marker-is-addressable-anywhere.md) | 0055 | L | done |
+| [0058 The binary stops reading the runtime's files from the current folder](0058-the-folder-is-not-configuration.md) | — | — | in-progress |
 
 ## Parallelism notes
 
