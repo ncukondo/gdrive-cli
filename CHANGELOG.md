@@ -21,6 +21,72 @@ missing version, because nothing else can tell the two apart.
 Releases before 0.8.0 are not backfilled; their notes are whatever GitHub
 generated at the time.
 
+## 0.11.1 — 2026-12-21
+
+**A security fix. If you installed the single-file binary, update now.** In
+every release up to 0.11.0, `gdrive` could be taken over by files in the folder
+it was run in.
+
+### What was wrong
+
+The binaries read two files from the current folder that they had no reason to
+read. It is a default of the tool that compiles them, and we had not turned it
+off.
+
+- **`bunfig.toml` could run code.** One that names a script made `gdrive` run
+  that script, with your permissions, before doing anything else. Every command
+  was affected, even `gdrive --version`.
+- **`.env` could redirect requests.** Settings in it could send `gdrive`'s
+  requests, with your Google access token in them, to somebody else's server.
+  The same goes for `.env.local`, `.env.development` and similar names.
+
+So running `gdrive` in a folder somebody else had filled, such as an unpacked
+attachment or a download, could give them your access to Google Drive. We know of
+no case where this happened.
+
+| How you run it | Affected |
+|---|---|
+| Binary from `install.sh`, `install.ps1` or GitHub Releases, 0.1.0 to 0.11.0 | **yes** |
+| npm package, run by Node: `npm i -g`, `npx`, and `bunx` where Node is installed | no |
+| npm package, run by Bun: `bunx --bun`, and `bunx` where Node is not installed | **yes, and this release cannot fix it** |
+
+The Linux x64 binary of all eleven releases was tested. The macOS, Windows and
+arm64 ones are built by the same command and were not run.
+
+### What to do
+
+1. **Update the binary, from a folder you trust**, such as your home folder. The
+   old version is still the one running while it updates:
+
+   ```sh
+   cd ~ && gdrive upgrade
+   ```
+
+   Then `gdrive --version` should print `0.11.1`. Running the installer again
+   works too.
+2. **In a folder whose contents you did not choose, use an installed `gdrive`**
+   (the binary, or `npm i -g` with Node), not `npx` or `bunx`. Under Bun, both
+   files are read before our code starts. And `npx` and `bunx` run a copy of the
+   package they find in that folder's `node_modules`, on either runtime.
+3. **If you ran an affected version in a folder that held a `bunfig.toml` or
+   `.env` you did not write**, treat your access as exposed: remove `gdrive`'s
+   access at <https://myaccount.google.com/permissions> and log in again with
+   `gdrive auth`. If the file was a `bunfig.toml`, code may have run on your
+   machine, so look further than `gdrive`.
+
+### What changes
+
+- The binaries no longer read `bunfig.toml` or `.env` from the current folder. If
+  you kept settings such as `GDRIVE_CLI_ACCOUNT` in a `.env` there, which was
+  never documented, export them in your shell instead.
+- `./gdrive-cli.toml` in the current folder is still read, as documented.
+- Each release now checks the npm package and the Linux x64 binary for this
+  before publishing them.
+
+Why it is done this way: [decision
+0065](https://github.com/ncukondo/gdrive-cli/blob/main/decisions/0065-the-folder-is-not-configuration.md)
+and [0066](https://github.com/ncukondo/gdrive-cli/blob/main/decisions/0066-who-runs-the-npm-package.md).
+
 ## 0.11.0 — 2026-09-02
 
 **Every open issue on the tracker is closed in this release.** Nine of them, and
