@@ -1,6 +1,6 @@
 # Task 0058: The binary stops reading the runtime's files from the current folder
 
-Status: in-progress
+Status: done
 Depends on: —
 Parallel: yes (worktree-safe) — touches no file 0047 or 0048 owns.
 
@@ -54,16 +54,16 @@ the binaries and for the npm package when Node runs it.
 
 ## Acceptance criteria
 
-- [ ] The probe finds nothing on the `build:bin` binary, a `build:release`
+- [x] The probe finds nothing on the `build:bin` binary, a `build:release`
       binary, and the installed npm package
-- [ ] The probe fails on a binary compiled with autoloading on
-- [ ] A variable set in the real environment still works
-- [ ] `bun run dev` still sees the clone's `.env`. (The test scripts never did:
+- [x] The probe fails on a binary compiled with autoloading on
+- [x] A variable set in the real environment still works
+- [x] `bun run dev` still sees the clone's `.env`. (The test scripts never did:
       `bun run` does not hand `.env` to the vitest it starts, measured. They take
       `GDRIVE_CLI_E2E_FOLDER` from the real environment, and still do.)
-- [ ] The five release assets keep their names, and `SHA256SUMS` its format
-- [ ] `bun run test` and `bun run typecheck` pass
-- [ ] Affected docs updated
+- [x] The five release assets keep their names, and `SHA256SUMS` its format
+- [x] `bun run test` and `bun run typecheck` pass
+- [x] Affected docs updated
 
 ## Verification
 
