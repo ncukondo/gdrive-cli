@@ -66,6 +66,13 @@ alias = "personal"
     expect(resolveAccountEmail(fs, config, "work@example.com")).toBe("work@example.com");
   });
 
+  it("prefers the exact spelling where two accounts differ only in letter case", () => {
+    const fs = fsWithAccounts("work@example.com", "Work@example.com");
+    for (const email of ["work@example.com", "Work@example.com"]) {
+      expect(resolveAccountEmail(fs, emptyConfig, email)).toBe(email);
+    }
+  });
+
   it("reads that address in any letter case", () => {
     const fs = fsWithAccounts("work@example.com", "me@gmail.com");
     const config: Config = {

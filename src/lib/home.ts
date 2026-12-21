@@ -9,6 +9,9 @@ import type { FsAdapter } from "./fs.ts";
  */
 const OLD_CONFIG_DIR = "/.config/gdrive-cli";
 
+/** What the CLI keeps there. An empty folder is only what moving these leaves. */
+const OUR_FILES = ["accounts", "client_secret.json", "config.toml"];
+
 /**
  * Whether a path means the same place from every folder and drive. On Windows
  * `isAbsolute` is not enough: it accepts `\Users\me`, which is on the current
@@ -55,7 +58,8 @@ export function refuseOldLocation(fs: Pick<FsAdapter, "existsSync">): void {
   const old = nodePath.resolve(OLD_CONFIG_DIR);
   const current = nodePath.resolve(`${getHomeDir()}/.config/gdrive-cli`);
   if (current === old) return;
-  if (fs.existsSync(`${current}/accounts`) || !fs.existsSync(OLD_CONFIG_DIR)) return;
+  if (fs.existsSync(`${current}/accounts`)) return;
+  if (!OUR_FILES.some((name) => fs.existsSync(`${OLD_CONFIG_DIR}/${name}`))) return;
   throw new AppError(
     "CONFIG_ERROR",
     `Found ${old}, where gdrive 0.11.1 and earlier kept its files when HOME was not set. ` +

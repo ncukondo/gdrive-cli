@@ -147,8 +147,9 @@ export function findAccount(config: Config, ref: string): AccountEntry | undefin
   return config.accounts.find((a) => a.email === ref || a.alias === ref);
 }
 
-/** The logged-in account whose address `ref` is, in any letter case. */
+/** The logged-in account whose address `ref` is: spelled the same, or else in any letter case. */
 export function loggedInAs(ref: string, authenticated: string[]): string | undefined {
+  if (authenticated.includes(ref)) return ref;
   return authenticated.find((email) => email.toLowerCase() === ref.toLowerCase());
 }
 
