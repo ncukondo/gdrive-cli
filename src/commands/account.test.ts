@@ -337,6 +337,21 @@ describe("handleAccountRemove", () => {
     },
   );
 
+  it("clears a default that names the account in another letter case", async () => {
+    const writeConfig = vi.fn((_config: Config) => {});
+    await handleAccountRemove({
+      fs: fsWithAccounts("me@gmail.com"),
+      config: { default_format: "text", default_account: "Me@gmail.com", accounts: [] },
+      ref: "me@gmail.com",
+      format: "text",
+      quiet: false,
+      write: () => {},
+      writeConfig,
+      revoke: async () => {},
+    });
+    expect(callArgs(writeConfig)[0].default_account).toBeUndefined();
+  });
+
   it("removes the logged-in account it is given, not the one aliased to that address", async () => {
     const fs = fsWithAccounts("work@example.com", "me@gmail.com");
     const config: Config = {

@@ -82,8 +82,9 @@ Default account set to work@example.com
 
 ### `gdrive account alias <email|alias> <alias>`
 
-Assigns or renames an alias. An alias already used by a different account is
-rejected with `INVALID_ARGS`.
+Assigns or renames an alias. An alias already used by a different account, or
+equal to the address of another one you are logged in to, is rejected with
+`INVALID_ARGS`.
 
 ```console
 $ gdrive account alias -f text work@example.com w

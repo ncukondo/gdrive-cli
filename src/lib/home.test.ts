@@ -129,6 +129,24 @@ describe("credentials an earlier version left at the root of the drive", () => {
     expect(fs.existsSync(getDefaultConfigPath())).toBe(false);
   });
 
+  it.each(["client_secret.json", "config.toml"])("are found by %s alone", (name) => {
+    delete process.env["HOME"];
+    const fs = createFakeFs({ [`/.config/gdrive-cli/${name}`]: "" });
+    expect(() => loadConfig(fs)).toThrow(expect.objectContaining({ code: "CONFIG_ERROR" }));
+  });
+
+  it("are gone once they were moved as told, though the empty folder is left", () => {
+    delete process.env["HOME"];
+    const fs = createFakeFs({ [`${getConfigDir()}/client_secret.json`]: "{}" });
+    fs.mkdirSync("/.config/gdrive-cli");
+    expect(loadConfig(fs).accounts).toEqual([]);
+  });
+
+  it("are found where $HOME is empty, which is no home folder either", () => {
+    process.env["HOME"] = "";
+    expect(() => loadConfig(createFakeFs({ [old]: "{}" }))).toThrow("Found ");
+  });
+
   it("are passed over once there are accounts in the new place", () => {
     delete process.env["HOME"];
     const fs = createFakeFs({ [old]: "{}", [`${getAccountsDir()}/me@gmail.com.json`]: "{}" });

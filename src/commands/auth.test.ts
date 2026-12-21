@@ -368,6 +368,23 @@ alias = "personal"
     expect(out.output).toContain("Logged out me@gmail.com");
   });
 
+  it("clears a default that names the account in another letter case", async () => {
+    const fs = createFakeFs();
+    saveTokens(fs, token("me@gmail.com"));
+    const writeConfig = vi.fn((_config: Config) => {});
+    await handleAuthLogout({
+      fs,
+      config: { default_format: "text", default_account: "Me@gmail.com", accounts: [] },
+      format: "text",
+      quiet: false,
+      write: () => {},
+      fetchFn: async () => new Response(null, { status: 200 }),
+      writeConfig,
+      account: "me@gmail.com",
+    });
+    expect(callArgs(writeConfig)[0].default_account).toBeUndefined();
+  });
+
   it("throws ACCOUNT_NOT_FOUND for an unauthenticated account", async () => {
     await expect(
       handleAuthLogout({
