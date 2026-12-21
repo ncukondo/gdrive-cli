@@ -9,7 +9,8 @@ of this CLI. Design rationale: [`../decisions/0004`](../decisions/0004-multi-acc
   canonical id and names the token file.
 - Any account may get a short **alias** (`work`, `personal`). Aliases live in
   the config file and are interchangeable with the email everywhere an account
-  is referenced.
+  is referenced. The address of an account you are logged in to always means that
+  account, so it cannot be another one's alias.
 - One account is the **default**, used when you do not say otherwise.
 
 ## Which account runs a command

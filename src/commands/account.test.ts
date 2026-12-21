@@ -234,6 +234,47 @@ describe("handleAccountAlias", () => {
   });
 });
 
+describe("an alias spelled like a logged-in account's address", () => {
+  const config: Config = {
+    default_format: "text",
+    default_account: "work@example.com",
+    accounts: [{ email: "me@gmail.com", alias: "work@example.com" }],
+  };
+
+  it("does not take the default marker from that account", () => {
+    const views = buildAccountViews(config, ["work@example.com", "me@gmail.com"]);
+    expect(views.filter((v) => v.default).map((v) => v.email)).toEqual(["work@example.com"]);
+  });
+
+  const alias = (from: Config, ref: string, name: string, writeConfig: (c: Config) => void) =>
+    handleAccountAlias({
+      fs: fsWithAccounts("work@example.com", "me@gmail.com"),
+      config: from,
+      ref,
+      alias: name,
+      format: "text",
+      quiet: false,
+      write: () => {},
+      writeConfig,
+    });
+
+  it("does not take a new alias meant for that account", async () => {
+    const writeConfig = vi.fn((_config: Config) => {});
+    await alias(config, "work@example.com", "w", writeConfig);
+    expect(callArgs(writeConfig)[0].accounts).toContainEqual({
+      email: "work@example.com",
+      alias: "w",
+    });
+  });
+
+  it("cannot be made, since it could never be used", async () => {
+    const none: Config = { default_format: "text", accounts: [] };
+    await expect(alias(none, "me@gmail.com", "Work@example.com", () => {})).rejects.toMatchObject({
+      code: "INVALID_ARGS",
+    });
+  });
+});
+
 describe("handleAccountRemove", () => {
   it("revokes, drops the config entry, and clears the default", async () => {
     const writeConfig = vi.fn((_config: Config) => {});

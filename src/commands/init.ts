@@ -4,6 +4,7 @@ import { formatValues, line, renderSuccess } from "../lib/output.ts";
 import { nodeFs, type FsAdapter } from "../lib/fs.ts";
 import { getDefaultConfigPath, saveConfig, type Config } from "../lib/config.ts";
 import { listTokenEmails } from "../lib/auth.ts";
+import { refuseOldLocation } from "../lib/home.ts";
 import { resolveGlobalOptions, handleError } from "../index.ts";
 
 export interface InitPathArgs {
@@ -43,6 +44,7 @@ function formatInitText(path: string, accounts: string[], defaultAccount?: strin
 }
 
 export async function handleInit(deps: InitDeps): Promise<CommandResult> {
+  refuseOldLocation(deps.fs);
   if (deps.fs.existsSync(deps.path) && !deps.force) {
     throw new AppError(
       "CONFIG_ERROR",

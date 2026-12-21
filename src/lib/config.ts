@@ -147,14 +147,19 @@ export function findAccount(config: Config, ref: string): AccountEntry | undefin
   return config.accounts.find((a) => a.email === ref || a.alias === ref);
 }
 
+/** The logged-in account whose address `ref` is, in any letter case. */
+export function loggedInAs(ref: string, authenticated: string[]): string | undefined {
+  return authenticated.find((email) => email.toLowerCase() === ref.toLowerCase());
+}
+
 /**
  * Resolves an alias-or-email reference to its canonical email (pass-through if
  * unknown). `authenticated` is the logged-in accounts: the address of one always
- * means it, whatever a config calls by that name (decision 0067 §4).
+ * means it, whatever a config calls by that name and in any letter case (decision
+ * 0067 §4).
  */
 export function resolveAccount(config: Config, ref: string, authenticated: string[]): string {
-  if (authenticated.includes(ref)) return ref;
-  return findAccount(config, ref)?.email ?? ref;
+  return loggedInAs(ref, authenticated) ?? findAccount(config, ref)?.email ?? ref;
 }
 
 /** Whether `default_account` names this account, by email or alias. */
