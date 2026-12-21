@@ -110,14 +110,17 @@ a scope later means re-running `gdrive auth` for each account.
     └── me@gmail.com.json
 ```
 
-`~` is `HOME` where that is set. Where it is not, as is normal on Windows, it is
-your user folder: `C:\Users\you\.config\gdrive-cli`.
+`~` is `HOME` where that is set. It has to be a full path, which on Windows means
+one with a drive or a network share. Where `HOME` is not set, as is normal on
+Windows, `~` is your user folder: `C:\Users\you`.
 
 Version 0.11.1 and earlier used the root of the current drive instead when `HOME`
-was not set, such as `C:\.config\gdrive-cli`. If `gdrive` finds that folder and no
-accounts in your own, it stops and names both. Move the folder if you logged in on
-that drive yourself. If the drive is somebody else's, leave it alone and run
-`gdrive` from another one.
+was not set, such as `C:\.config\gdrive-cli`. Those files are no longer used, even
+where you have some in both places. If `gdrive` finds them, and there is no
+`accounts` folder in the new place, it stops and names both. If you logged in there
+yourself, move what is in the old folder into the new one. If somebody else
+prepared the drive, leave the files alone, and run `gdrive` from another drive or
+set `HOME`.
 
 A token file records the email, access and refresh tokens, expiry, and granted
 scopes. Access tokens are refreshed automatically from the refresh token, so

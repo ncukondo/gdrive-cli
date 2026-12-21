@@ -66,6 +66,15 @@ alias = "personal"
     expect(resolveAccountEmail(fs, config, "work@example.com")).toBe("work@example.com");
   });
 
+  it("reads that address in any letter case", () => {
+    const fs = fsWithAccounts("work@example.com", "me@gmail.com");
+    const config: Config = {
+      default_format: "text",
+      accounts: [{ email: "me@gmail.com", alias: "Work@example.com" }],
+    };
+    expect(resolveAccountEmail(fs, config, "Work@example.com")).toBe("work@example.com");
+  });
+
   it("2) uses $GDRIVE_CLI_ACCOUNT when no -a is given", () => {
     process.env["GDRIVE_CLI_ACCOUNT"] = "work";
     const fs = fsWithAccounts("work@example.com", "me@gmail.com");

@@ -6,8 +6,9 @@ import {
   aliasForEmail,
   findConfigPath,
   getDefaultConfigPath,
-  loadConfig,
   isDefaultAccount,
+  loadConfig,
+  loggedInAs,
   resolveAccount,
   saveConfig,
   setAlias,
@@ -138,6 +139,10 @@ export async function handleAccountAlias(deps: AccountAliasDeps): Promise<Comman
       "INVALID_ARGS",
       `Alias "${deps.alias}" is already used by ${collision.email}.`,
     );
+  }
+  const owner = loggedInAs(deps.alias, authenticated);
+  if (owner !== undefined && owner !== email) {
+    throw new AppError("INVALID_ARGS", `"${deps.alias}" is the address of another account.`);
   }
   deps.writeConfig(setAlias(deps.config, email, deps.alias));
 
