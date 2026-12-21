@@ -7,6 +7,7 @@ import {
   findConfigPath,
   getDefaultConfigPath,
   loadConfig,
+  isDefaultAccount,
   resolveAccount,
   saveConfig,
   setAlias,
@@ -23,12 +24,6 @@ export interface AccountView {
   authenticated: boolean;
 }
 
-function isDefaultAccount(config: Config, email: string): boolean {
-  return (
-    config.default_account !== undefined && resolveAccount(config, config.default_account) === email
-  );
-}
-
 /** Reconciles authenticated token files with `[[accounts]]` config entries. */
 export function buildAccountViews(config: Config, authenticatedEmails: string[]): AccountView[] {
   const emails = new Set<string>(authenticatedEmails);
@@ -37,7 +32,7 @@ export function buildAccountViews(config: Config, authenticatedEmails: string[])
   const views: AccountView[] = [...emails].map((email) => ({
     email,
     alias: aliasForEmail(config, email) ?? null,
-    default: isDefaultAccount(config, email),
+    default: isDefaultAccount(config, email, authenticatedEmails),
     authenticated: authenticatedEmails.includes(email),
   }));
 
@@ -102,8 +97,9 @@ export interface AccountMutateDeps {
 }
 
 export async function handleAccountUse(deps: AccountMutateDeps): Promise<CommandResult> {
-  const email = resolveAccount(deps.config, deps.ref);
-  if (!listTokenEmails(deps.fs).includes(email)) {
+  const authenticated = listTokenEmails(deps.fs);
+  const email = resolveAccount(deps.config, deps.ref, authenticated);
+  if (!authenticated.includes(email)) {
     throw new AppError("ACCOUNT_NOT_FOUND", `Account not authenticated: ${deps.ref}`);
   }
   deps.writeConfig(setDefaultAccount(deps.config, email));
@@ -129,9 +125,10 @@ export interface AccountAliasDeps extends AccountMutateDeps {
 }
 
 export async function handleAccountAlias(deps: AccountAliasDeps): Promise<CommandResult> {
-  const email = resolveAccount(deps.config, deps.ref);
+  const authenticated = listTokenEmails(deps.fs);
+  const email = resolveAccount(deps.config, deps.ref, authenticated);
   const known =
-    listTokenEmails(deps.fs).includes(email) || deps.config.accounts.some((a) => a.email === email);
+    authenticated.includes(email) || deps.config.accounts.some((a) => a.email === email);
   if (!known) {
     throw new AppError("ACCOUNT_NOT_FOUND", `Account not found: ${deps.ref}`);
   }
@@ -165,9 +162,10 @@ export interface AccountRemoveDeps extends AccountMutateDeps {
 }
 
 export async function handleAccountRemove(deps: AccountRemoveDeps): Promise<CommandResult> {
-  const email = resolveAccount(deps.config, deps.ref);
+  const authenticated = listTokenEmails(deps.fs);
+  const email = resolveAccount(deps.config, deps.ref, authenticated);
   const known =
-    listTokenEmails(deps.fs).includes(email) || deps.config.accounts.some((a) => a.email === email);
+    authenticated.includes(email) || deps.config.accounts.some((a) => a.email === email);
   if (!known) {
     throw new AppError("ACCOUNT_NOT_FOUND", `Account not found: ${deps.ref}`);
   }
@@ -176,7 +174,7 @@ export async function handleAccountRemove(deps: AccountRemoveDeps): Promise<Comm
 
   const accounts = deps.config.accounts.filter((a) => a.email !== email);
   const next: Config = { ...deps.config, accounts };
-  if (isDefaultAccount(deps.config, email)) delete next.default_account;
+  if (isDefaultAccount(deps.config, email, authenticated)) delete next.default_account;
   deps.writeConfig(next);
 
   deps.write(

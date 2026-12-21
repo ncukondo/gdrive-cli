@@ -51,8 +51,12 @@ alias = "personal"
 [`authentication.md`](authentication.md)). An account can be authenticated
 without an entry here; the entry only adds an alias.
 
+The email of an account you are logged in to always means that account, even if a
+config gives the same text to another one as an alias.
+
 Invalid values fail loudly: a malformed file or a bad `default_format` is a
-`CONFIG_ERROR`, as is an `[[accounts]]` entry without an `email`.
+`CONFIG_ERROR`, as is an `[[accounts]]` entry without an `email`. An `email` with a
+`/` or `\` in it is one too, once a command would use it to find a token file.
 
 ## `gdrive init`
 

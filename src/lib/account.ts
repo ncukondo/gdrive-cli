@@ -32,7 +32,7 @@ export function resolveAccountEmail(
   const selection = requested ?? process.env["GDRIVE_CLI_ACCOUNT"] ?? config.default_account;
 
   if (selection) {
-    const email = resolveAccount(config, selection);
+    const email = resolveAccount(config, selection, accounts);
     if (!accounts.includes(email)) {
       throw new AppError("ACCOUNT_NOT_FOUND", `Account not authenticated: ${selection}`);
     }

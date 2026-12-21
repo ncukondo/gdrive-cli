@@ -7,7 +7,7 @@ import {
   findConfigPath,
   getDefaultConfigPath,
   loadConfig,
-  resolveAccount,
+  isDefaultAccount,
   saveConfig,
   setDefaultAccount,
   type Config,
@@ -33,12 +33,6 @@ function shortScope(scope: string): string {
   return slash >= 0 ? scope.slice(slash + 1) : scope;
 }
 
-function isDefaultAccount(config: Config, email: string): boolean {
-  return (
-    config.default_account !== undefined && resolveAccount(config, config.default_account) === email
-  );
-}
-
 // --- status ----------------------------------------------------------------
 
 export interface AuthStatusDeps {
@@ -58,7 +52,7 @@ export async function handleAuthStatus(deps: AuthStatusDeps): Promise<CommandRes
   }
 
   const alias = aliasForEmail(deps.config, email);
-  const isDefault = isDefaultAccount(deps.config, email);
+  const isDefault = isDefaultAccount(deps.config, email, listAuthenticatedAccounts(deps.fs));
   const expiresAt = new Date(tokens.expiry_date).toISOString();
   const scopes = tokens.scopes.map(shortScope);
 
@@ -105,12 +99,13 @@ export interface AuthLogoutDeps {
 
 export async function handleAuthLogout(deps: AuthLogoutDeps): Promise<CommandResult> {
   const email = resolveAccountEmail(deps.fs, deps.config, deps.account);
+  const wasDefault = isDefaultAccount(deps.config, email, listAuthenticatedAccounts(deps.fs));
   await revokeTokens(deps.fs, email, deps.fetchFn);
 
   // Clean the alias entry and unset default_account if it pointed here.
   const accounts = deps.config.accounts.filter((a) => a.email !== email);
   const next: Config = { ...deps.config, accounts };
-  if (deps.config.default_account !== undefined && isDefaultAccount(deps.config, email)) {
+  if (wasDefault) {
     delete next.default_account;
   }
   deps.writeConfig(next);

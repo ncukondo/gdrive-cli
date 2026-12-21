@@ -3,6 +3,7 @@ import { google } from "googleapis";
 import { z } from "zod";
 import { AppError } from "../types/index.ts";
 import type { FsAdapter } from "./fs.ts";
+import { getHomeDir } from "./home.ts";
 
 export type PromptFn = (message: string) => Promise<string>;
 
@@ -86,8 +87,7 @@ type OAuth2Client = InstanceType<(typeof google.auth)["OAuth2"]>;
 // --- Paths -----------------------------------------------------------------
 
 export function getConfigDir(): string {
-  const home = process.env["HOME"] ?? "";
-  return `${home}/.config/gdrive-cli`;
+  return `${getHomeDir()}/.config/gdrive-cli`;
 }
 
 export function getClientSecretPath(): string {
@@ -98,7 +98,15 @@ export function getAccountsDir(): string {
   return `${getConfigDir()}/accounts`;
 }
 
+/**
+ * An account's email comes from a config file as well as from Google, and
+ * `./gdrive-cli.toml` is whoever's the folder is. So it is checked here, where it
+ * becomes a path and no caller can skip it (decision 0067 §3).
+ */
 export function getTokenPath(email: string): string {
+  if (/[\\/]/.test(email)) {
+    throw new AppError("CONFIG_ERROR", `"${email}" is not an account's email address.`);
+  }
   return `${getAccountsDir()}/${email}.json`;
 }
 

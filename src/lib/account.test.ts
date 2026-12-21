@@ -57,6 +57,15 @@ alias = "personal"
     expect(resolveAccountEmail(fs, configWithAlias, "work")).toBe("work@example.com");
   });
 
+  it("takes a logged-in account's address as that account, whatever an alias says", () => {
+    const fs = fsWithAccounts("work@example.com", "me@gmail.com");
+    const config: Config = {
+      default_format: "text",
+      accounts: [{ email: "me@gmail.com", alias: "work@example.com" }],
+    };
+    expect(resolveAccountEmail(fs, config, "work@example.com")).toBe("work@example.com");
+  });
+
   it("2) uses $GDRIVE_CLI_ACCOUNT when no -a is given", () => {
     process.env["GDRIVE_CLI_ACCOUNT"] = "work";
     const fs = fsWithAccounts("work@example.com", "me@gmail.com");
