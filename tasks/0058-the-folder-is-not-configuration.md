@@ -54,7 +54,9 @@ the binaries and for the npm package.
       binary, and the installed npm package
 - [ ] The probe fails on a binary compiled with autoloading on
 - [ ] A variable set in the real environment still works
-- [ ] `bun run dev` and the test scripts still see the clone's `.env`
+- [ ] `bun run dev` still sees the clone's `.env`. (The test scripts never did:
+      `bun run` does not hand `.env` to the vitest it starts, measured. They take
+      `GDRIVE_CLI_E2E_FOLDER` from the real environment, and still do.)
 - [ ] The five release assets keep their names, and `SHA256SUMS` its format
 - [ ] `bun run test` and `bun run typecheck` pass
 - [ ] Affected docs updated
