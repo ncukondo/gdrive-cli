@@ -158,15 +158,15 @@ email = "me@gmail.com"
 `);
 
   it("resolves an alias to its canonical email", () => {
-    expect(resolveAccount(config, "work")).toBe("work@example.com");
+    expect(resolveAccount(config, "work", [])).toBe("work@example.com");
   });
 
   it("resolves an email to itself", () => {
-    expect(resolveAccount(config, "work@example.com")).toBe("work@example.com");
+    expect(resolveAccount(config, "work@example.com", [])).toBe("work@example.com");
   });
 
   it("passes through an unknown reference", () => {
-    expect(resolveAccount(config, "ghost@x.com")).toBe("ghost@x.com");
+    expect(resolveAccount(config, "ghost@x.com", [])).toBe("ghost@x.com");
   });
 
   it("maps an email back to its alias", () => {

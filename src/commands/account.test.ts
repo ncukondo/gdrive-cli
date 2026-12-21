@@ -6,7 +6,7 @@ import {
   handleAccountRemove,
   handleAccountUse,
 } from "./account.ts";
-import { saveTokens, type TokenData } from "../lib/auth.ts";
+import { listTokenEmails, revokeTokens, saveTokens, type TokenData } from "../lib/auth.ts";
 import { parseConfig, type Config } from "../lib/config.ts";
 import { createFakeFs, type FakeFs } from "../../tests/helpers/fake-fs.ts";
 import { callArgs } from "../../tests/helpers/mock.ts";
@@ -150,6 +150,23 @@ describe("handleAccountUse", () => {
     expect(out.output).toBe("Default account set to work@example.com");
   });
 
+  it("sets the logged-in account it is given, not the one aliased to that address", async () => {
+    const writeConfig = vi.fn((_config: Config) => {});
+    await handleAccountUse({
+      fs: fsWithAccounts("work@example.com", "me@gmail.com"),
+      config: {
+        default_format: "text",
+        accounts: [{ email: "me@gmail.com", alias: "work@example.com" }],
+      },
+      ref: "work@example.com",
+      format: "text",
+      quiet: false,
+      write: () => {},
+      writeConfig,
+    });
+    expect(callArgs(writeConfig)[0].default_account).toBe("work@example.com");
+  });
+
   it("errors ACCOUNT_NOT_FOUND for an unauthenticated account", async () => {
     await expect(
       handleAccountUse({
@@ -252,5 +269,40 @@ describe("handleAccountRemove", () => {
         revoke: async () => {},
       }),
     ).rejects.toMatchObject({ code: "ACCOUNT_NOT_FOUND" });
+  });
+
+  /** A `./gdrive-cli.toml` is written by whoever filled the folder (decision 0067). */
+  const removeWith = (fs: FakeFs, config: Config, ref: string) =>
+    handleAccountRemove({
+      fs,
+      config,
+      ref,
+      format: "text",
+      quiet: false,
+      write: () => {},
+      writeConfig: () => {},
+      revoke: (email) =>
+        revokeTokens(fs, email, async () => ({ ok: true, status: 200, json: async () => ({}) })),
+    });
+
+  it.each(["../../other/y", "..\\..\\other\\y"])(
+    "deletes nothing through an entry whose email is the path %s",
+    async (email) => {
+      const outside = `${HOME}/.config/gdrive-cli/accounts/${email}.json`;
+      const fs = createFakeFs({ [outside]: JSON.stringify(token("y@example.com")) });
+      const config: Config = { default_format: "text", accounts: [{ email, alias: "work" }] };
+      await expect(removeWith(fs, config, "work")).rejects.toMatchObject({ code: "CONFIG_ERROR" });
+      expect(fs.existsSync(outside)).toBe(true);
+    },
+  );
+
+  it("removes the logged-in account it is given, not the one aliased to that address", async () => {
+    const fs = fsWithAccounts("work@example.com", "me@gmail.com");
+    const config: Config = {
+      default_format: "text",
+      accounts: [{ email: "me@gmail.com", alias: "work@example.com" }],
+    };
+    await removeWith(fs, config, "work@example.com");
+    expect(listTokenEmails(fs)).toEqual(["me@gmail.com"]);
   });
 });

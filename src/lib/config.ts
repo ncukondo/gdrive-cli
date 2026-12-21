@@ -2,6 +2,7 @@ import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { z } from "zod";
 import { AppError, type OutputFormat } from "../types/index.ts";
 import type { FsAdapter } from "./fs.ts";
+import { getHomeDir, refuseOldLocation } from "./home.ts";
 
 /**
  * One entry of the `[[accounts]]` alias registry (decision 0006). `email` is
@@ -23,8 +24,7 @@ export interface Config {
 type DiscoverFs = Pick<FsAdapter, "existsSync">;
 
 export function getDefaultConfigPath(): string {
-  const home = process.env["HOME"] ?? "";
-  return `${home}/.config/gdrive-cli/config.toml`;
+  return `${getHomeDir()}/.config/gdrive-cli/config.toml`;
 }
 
 /**
@@ -134,6 +134,7 @@ export function loadConfig(
   fs: Pick<FsAdapter, "existsSync" | "readFileSync">,
   cliPath?: string,
 ): Config {
+  refuseOldLocation(fs);
   const path = findConfigPath(fs, cliPath);
   if (!path) {
     return parseConfig("");
@@ -146,9 +147,22 @@ export function findAccount(config: Config, ref: string): AccountEntry | undefin
   return config.accounts.find((a) => a.email === ref || a.alias === ref);
 }
 
-/** Resolves an alias-or-email reference to its canonical email (pass-through if unknown). */
-export function resolveAccount(config: Config, ref: string): string {
+/**
+ * Resolves an alias-or-email reference to its canonical email (pass-through if
+ * unknown). `authenticated` is the logged-in accounts: the address of one always
+ * means it, whatever a config calls by that name (decision 0067 §4).
+ */
+export function resolveAccount(config: Config, ref: string, authenticated: string[]): string {
+  if (authenticated.includes(ref)) return ref;
   return findAccount(config, ref)?.email ?? ref;
+}
+
+/** Whether `default_account` names this account, by email or alias. */
+export function isDefaultAccount(config: Config, email: string, authenticated: string[]): boolean {
+  return (
+    config.default_account !== undefined &&
+    resolveAccount(config, config.default_account, authenticated) === email
+  );
 }
 
 /** Returns the alias for a canonical email, if one is registered. */
